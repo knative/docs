@@ -22,7 +22,7 @@ golang.org/x/crypto/openpgp/s2k
 # gopkg.in/yaml.v2 v2.3.0
 ## explicit
 gopkg.in/yaml.v2
-# knative.dev/hack v0.0.0-20260428014158-b2a37f1b6e7b
+# knative.dev/hack v0.0.0-20261120143359-8705cd5af80b
 ## explicit; go 1.24
 knative.dev/hack
 # go.opencensus.io => go.opencensus.io v0.20.2
