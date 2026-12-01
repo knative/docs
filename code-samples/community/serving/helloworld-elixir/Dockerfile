@@ -15,7 +15,7 @@ RUN mix compile --warnings-as-errors \
     && mix release
 
 # Same Alpine/OpenSSL ABI as the builder; no compiler, Node or Mix in the runtime.
-FROM alpine:3.24.3 AS runtime
+FROM alpine:3.24.4 AS runtime
 RUN apk add --no-cache libstdc++ ncurses-libs openssl ca-certificates \
     && addgroup -S appuser && adduser -S -G appuser appuser
 WORKDIR /app
