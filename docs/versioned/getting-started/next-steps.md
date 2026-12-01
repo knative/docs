@@ -19,13 +19,12 @@ hide_next: true
 
 - **Serving:** [deploy your own container](../serving/services/creating-services.md)
   or [configure a custom domain](../serving/services/custom-domains.md).
-- **Functions:** [build a function image](../functions/building-functions.md)
-  or [deploy your own function](../functions/deploying-functions.md).
+- **Functions:** [deploy your own function](../functions/deploying-functions.md)
+  or [build a function image](../functions/building-functions.md).
 - **Eventing:** [create a Broker](../eventing/brokers/create-broker.md)
-  or [route events using Triggers](../eventing/triggers/README.md).
+  and [route events using Triggers](../eventing/triggers/README.md).
 - **Platform operations:** [install and manage Knative](../admin/admin-overview.md),
-  or browse [CLI tools](../client/README.md) and API references ([Serving](../serving/reference/serving-api.md),
-  [Eventing](../eventing/reference/eventing-api.md)).
+  or browse [CLI tools](../client/README.md).
 
 <span id="knative-samples"></span><span id="build-a-larger-application"></span>
 
@@ -34,8 +33,8 @@ hide_next: true
 Build the [Bookstore sample application](../bookstore/page-0/welcome-knative-bookstore-tutorial.md)
 to combine Functions, Serving, and Eventing. Its
 [environment setup](../bookstore/page-0.5/environment-setup.md) reuses your
-learning cluster with local port-forwarding. You can also browse
-[code samples](../samples/README.md).
+learning cluster with local port-forwarding. We also have a number of
+[code samples](../samples/README.md) covering different scenarios.
 
 <span id="clean-up"></span><span id="finished-experimenting"></span>
 
