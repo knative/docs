@@ -26,10 +26,11 @@ Build, push, and deploy a function project to Kubernetes as a Knative Service
 
 ## Deploy from your machine
 
-Run `func deploy` from inside the project directory. Pass `--registry <registry>`
-where `<registry>` is the registry and your account namespace (for example
-`ghcr.io/alice` or `docker.io/alice`), or pass `--image <full-image-name>` to
-override a previous local-only `localhost/...` image tag:
+Run `func deploy` from inside the project directory and pass your registry: the
+registry host and your account namespace, for example `ghcr.io/alice` or
+`docker.io/alice`. There is no need to run `func build` first. If you previously
+passed `--image` (an exact image name), `func.yaml` keeps that name in an `image:`
+line, which takes precedence over `--registry` until you delete the line.
 
 === "func"
 
@@ -62,8 +63,12 @@ Pipelines instead of a local Docker engine. Configure Tekton and pipeline RBAC
 first using the
 [on-cluster build guide](https://github.com/knative/func/blob/main/docs/building-functions/on_cluster_build.md){target=_blank}.
 
-Choose one source method and pass an explicit `--image` destination (replace
-`REGISTRY-USER` with your registry account namespace):
+The following commands use the source flags introduced in `func` v1.24.0.
+Before v1.24.0, `--source`, `--revision`, and `--source-dir` were named
+`--git-url`, `--git-branch`, and `--git-dir`, respectively.
+
+Choose one source method (replace `REGISTRY-USER` with your registry account
+namespace):
 
 === "Git-backed source"
 
@@ -71,28 +76,30 @@ Choose one source method and pass an explicit `--image` destination (replace
     private repositories, have your platform administrator provision pipeline
     Git access first (see the
     [Tekton authentication guide](https://tekton.dev/docs/pipelines/auth/){target=_blank}).
-    If the project is in a subdirectory, set `build.source.dir` in `func.yaml`
-    as shown in the on-cluster build guide.
+    If the project is in a subdirectory, add `--source-dir <subdirectory>`.
+    To select a branch, tag, or commit, add `--revision <revision>`.
 
     ```bash
     func deploy --remote \
-      --image docker.io/REGISTRY-USER/my-function:latest \
-      --git-url https://github.com/GIT-OWNER/GIT-REPO
+      --registry docker.io/REGISTRY-USER \
+      --source https://github.com/GIT-OWNER/GIT-REPO
     ```
 
-    (Some CLI versions accept `--source` / `--source-dir` instead of `--git-url`;
-    check `func deploy --help` for your installed CLI.)
+    With an explicit `--source`, `func` deploys the function by reference from
+    the repository and does not write to the local `func.yaml`. Do not combine
+    `--source` with `--image`; use `--registry` instead. Re-run the same command
+    with `--source` for subsequent Git-backed deployments.
 
 === "Direct upload (no Git)"
 
-    Upload the current local project directory directly. Passing `--git-url=""`
-    clears any previously configured Git URL (also remove `build.source.dir`
-    from `func.yaml` if previously set):
+    Upload the current local project directory directly. Passing `--source=""`
+    and `--source-dir=""` clears any previously configured Git repository and
+    subdirectory:
 
     ```bash
     func deploy --remote \
-      --image docker.io/REGISTRY-USER/my-function:latest \
-      --git-url=""
+      --registry docker.io/REGISTRY-USER \
+      --source="" --source-dir=""
     ```
 
 (`kn func deploy` accepts the same flags.)
@@ -124,9 +131,10 @@ check status on the cluster:
 
 - **Update:**
     - Local builds and direct-upload remote builds: edit your code and re-run
-      `func deploy` (or `func deploy --remote --git-url=""`).
-    - Git-backed remote builds: commit and push your changes to the configured
-      Git branch first, then re-run `func deploy --remote`.
+      `func deploy` (or `func deploy --remote --source="" --source-dir=""`).
+    - Git-backed remote builds: commit and push your changes to the Git
+      repository first, then re-run the same `func deploy --remote --source ...`
+      command, including any `--revision` and `--source-dir` flags.
     - With the default Knative deployer, each deploy rolls out a new Revision;
       with `--deployer raw`, it updates the Kubernetes Deployment.
 - **Remove:** Run `func delete` from inside the project directory (works for

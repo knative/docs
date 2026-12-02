@@ -106,6 +106,10 @@ container registry:
       --image localhost/my-function:latest
     ```
 
+`--image` saves this local image name in `func.yaml`. Before deploying with
+`--registry`, delete the `image:` line so the saved local name does not override
+your registry. See [Deploy a function](deploying-functions.md).
+
 Wait until the function prints its local address, for example:
 
 ```text
