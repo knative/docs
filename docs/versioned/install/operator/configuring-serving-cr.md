@@ -115,6 +115,12 @@ location. This section is only needed when the registry images do not match the 
 must be created in the same namespace as the Knative Serving Deployments. See
 [deploying images from a private container registry](../../serving/deploying-from-private-registry.md) for configuration details.
 
+For a disconnected installation, see [Install in a disconnected
+cluster](knative-with-operators.md#install-in-a-disconnected-cluster) for the
+release image inventory and mirroring steps. If you mirror the queue proxy,
+configure `spec.config.deployment.queue-sidecar-image` for the injected sidecar
+and `spec.registry.override.queue-proxy` for the caching resource.
+
 ### Download images in a predefined format without secrets
 
 This example shows how you can define custom image links that can be defined in the CR using the simplified format
