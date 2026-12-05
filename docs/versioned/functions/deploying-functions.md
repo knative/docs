@@ -70,6 +70,15 @@ Before v1.24.0, `--source`, `--revision`, and `--source-dir` were named
 Choose one source method (replace `REGISTRY-USER` with your registry account
 namespace):
 
+=== "Direct upload"
+
+    Upload the current local project directory directly:
+
+    ```bash
+    func deploy --remote \
+      --registry docker.io/REGISTRY-USER
+    ```
+
 === "Git-backed source"
 
     Commit your project to a Git repository the cluster pipeline can read. For
@@ -90,17 +99,11 @@ namespace):
     `--source` with `--image`; use `--registry` instead. Re-run the same command
     with `--source` for subsequent Git-backed deployments.
 
-=== "Direct upload (no Git)"
+    !!! note "Switch to direct upload"
 
-    Upload the current local project directory directly. Passing `--source=""`
-    and `--source-dir=""` clears any previously configured Git repository and
-    subdirectory:
-
-    ```bash
-    func deploy --remote \
-      --registry docker.io/REGISTRY-USER \
-      --source="" --source-dir=""
-    ```
+        Omit the Git source flags to upload your local project instead. To clear
+        Git settings saved in `func.yaml`, add `--source="" --source-dir=""` to
+        `func deploy --remote`.
 
 (`kn func deploy` accepts the same flags.)
 
@@ -131,7 +134,7 @@ check status on the cluster:
 
 - **Update:**
     - Local builds and direct-upload remote builds: edit your code and re-run
-      `func deploy` (or `func deploy --remote --source="" --source-dir=""`).
+      `func deploy` (or `func deploy --remote` for direct upload).
     - Git-backed remote builds: commit and push your changes to the Git
       repository first, then re-run the same `func deploy --remote --source ...`
       command, including any `--revision` and `--source-dir` flags.
