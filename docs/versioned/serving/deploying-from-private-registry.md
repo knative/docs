@@ -16,7 +16,7 @@ You can configure your Knative cluster to deploy images from a private registry 
 
 ## Procedure
 
-1. Create a `docker-registry` Secret in your target namespace. If your local `$HOME/.docker/config.json` stores direct registry credentials (rather than a host `credsStore` helper), you can create the Secret from that file:
+1. Create a `docker-registry` Secret in your target namespace. If your local `$HOME/.docker/config.json` stores direct registry credentials (rather than a host `credsStore` or `credHelpers` helper), you can create the Secret from that file:
 
     ```bash
     kubectl create secret generic <registry-credential-secret> \
@@ -25,11 +25,11 @@ You can configure your Knative cluster to deploy images from a private registry 
       --type=kubernetes.io/dockerconfigjson
     ```
 
-    If your Docker configuration uses a credential helper (`credsStore`), follow [Pull an Image from a Private Registry](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/) in the Kubernetes documentation to create a `docker-registry` Secret instead.
+    If your Docker configuration uses a credential helper (`credsStore` or `credHelpers`), follow [Pull an Image from a Private Registry](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/) in the Kubernetes documentation to create a `docker-registry` Secret instead.
 
 1. Choose one of the following to attach the Secret:
 
-    - **Single Service (recommended):** reference `imagePullSecrets` on the Service's Revision template (replace `<private-registry>/<repo>:<tag>` with your private image):
+    - **Single Service (recommended):** save the following manifest as `private-app.yaml`, referencing `imagePullSecrets` on the Service's Revision template (replace `<private-registry>/<repo>:<tag>` with your private image):
 
         ```yaml
         apiVersion: serving.knative.dev/v1
@@ -48,7 +48,7 @@ You can configure your Knative cluster to deploy images from a private registry 
                     - containerPort: 8080
         ```
 
-    - **All Services in a namespace:** patch the `default` ServiceAccount in that namespace so every Revision uses the Secret unless `serviceAccountName` is overridden:
+    - **All Services in a namespace:** patch the `default` ServiceAccount in that namespace so every Revision uses the Secret unless `serviceAccountName` is overridden, then save the Service manifest above as `private-app.yaml` without the `imagePullSecrets` field:
 
         ```bash
         kubectl patch serviceaccount default \

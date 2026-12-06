@@ -26,14 +26,9 @@ If you are using a registry that has a self-signed certificate, you must configu
       --from-file=ca.crt=/path/to/ca.crt
     ```
 
-1. Mount that `custom-certs` secret into the `controller` Deployment in `knative-serving` and set `SSL_CERT_DIR` (Knative Serving accepts [`SSL_CERT_FILE` and `SSL_CERT_DIR`](https://pkg.go.dev/crypto/x509#SystemCertPool)):
+1. Save the following strategic merge patch as `controller-certs-patch.yaml` to mount the `custom-certs` secret into the `controller` Deployment in `knative-serving` and set `SSL_CERT_DIR` (Knative Serving accepts [`SSL_CERT_FILE` and `SSL_CERT_DIR`](https://pkg.go.dev/crypto/x509#SystemCertPool)):
 
     ```yaml
-    apiVersion: apps/v1
-    kind: Deployment
-    metadata:
-      name: controller
-      namespace: knative-serving
     spec:
       template:
         spec:
@@ -52,9 +47,11 @@ If you are using a registry that has a self-signed certificate, you must configu
                 secretName: custom-certs
     ```
 
-1. Apply the updated Deployment and wait for the controller rollout to complete:
+1. Patch the `controller` Deployment and wait for the rollout to complete:
 
     ```bash
+    kubectl -n knative-serving patch deployment controller \
+      --patch-file controller-certs-patch.yaml
     kubectl -n knative-serving rollout status deployment/controller
     ```
 

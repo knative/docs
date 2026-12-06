@@ -20,7 +20,7 @@ Converting to a Knative Service has the following benefits:
 
 In general, if your Kubernetes workload is a good fit for Knative, you can remove a lot of your manifest to create a Knative Service.
 
-There are three aspects you need to consider:
+There are two aspects you need to consider:
 
 - All work is triggered by HTTP (or gRPC/WebSockets over HTTP).
 - The container is stateless — persistent state lives outside the pod, or uses

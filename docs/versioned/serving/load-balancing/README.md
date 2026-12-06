@@ -35,7 +35,7 @@ absorb without putting the Activator in the request path.
 
 - **`0`** — Activator is only in the path while scaling from zero.
 - **`-1`** — Activator is always in the path, regardless of Revision scale.
-- **Positive integer** (default **`200`**) — Activator stays in the path
+- **Positive number** (default **`211`**) — Activator stays in the path
   whenever spare capacity across ready pods is smaller than this threshold.
 
 <span id="setting-the-target-burst-capacity"></span>
@@ -43,7 +43,7 @@ absorb without putting the Activator in the request path.
 - **Global key:** `target-burst-capacity` (in `config-autoscaler`)
 - **Per-revision annotation:** `autoscaling.knative.dev/target-burst-capacity`
 - **Possible values:** float (`-1`, `0`, or positive)
-- **Default:** `200`
+- **Default:** `211`
 
 === "Per Revision"
     ```yaml
@@ -71,7 +71,7 @@ absorb without putting the Activator in the request path.
 
 === "Global (Operator)"
     ```yaml
-    apiVersion: operator.knative.dev/v1alpha1
+    apiVersion: operator.knative.dev/v1beta1
     kind: KnativeServing
     metadata:
       name: knative-serving
@@ -90,7 +90,7 @@ in the request path to handle `(replicas * target + target-burst-capacity) / act
 
 - **Global key:** `activator-capacity` (in `config-autoscaler`)
 - **Per-revision annotation:** none (cluster-wide administrator setting)
-- **Possible values:** integer (at least `1`)
+- **Possible values:** float (at least `1`)
 - **Default:** `100`
 
 === "Global (ConfigMap)"
@@ -106,7 +106,7 @@ in the request path to handle `(replicas * target + target-burst-capacity) / act
 
 === "Global (Operator)"
     ```yaml
-    apiVersion: operator.knative.dev/v1alpha1
+    apiVersion: operator.knative.dev/v1beta1
     kind: KnativeServing
     metadata:
       name: knative-serving
