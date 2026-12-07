@@ -20,12 +20,21 @@ Converting to a Knative Service has the following benefits:
 
 In general, if your Kubernetes workload is a good fit for Knative, you can remove a lot of your manifest to create a Knative Service.
 
-There are two aspects you need to consider:
+There are three aspects you need to consider:
 
-- All work is triggered by HTTP (or gRPC/WebSockets over HTTP).
-- The container is stateless — persistent state lives outside the pod, or uses
-  a [supported volume type](services/storage.md) (such as ConfigMaps, Secrets,
-  EmptyDir, or enabled PersistentVolumeClaims).
+- **HTTP-triggered work:** All work is triggered by HTTP (or gRPC/WebSockets
+  over HTTP).
+- **Disposable pods and durable state:** Knative scales pods to zero, replaces
+  them on rollout, and runs replicas concurrently. Any pod-local data
+  (including `emptyDir` scratch space) must be disposable or reconstructible.
+  Durable state must survive pod deletion and support your workload's scaling
+  model (typically an external database or object store; mounting a PVC does
+  not by itself make a stateful workload safe across concurrent replicas or
+  rollouts).
+- **Supported volume types:** Any mounted volumes must use a
+  [supported volume type](services/storage.md) (`configMap`, `secret`,
+  `projected`, `emptyDir`, or `persistentVolumeClaim` when enabled via feature
+  flags).
 
 ## Example conversion
 

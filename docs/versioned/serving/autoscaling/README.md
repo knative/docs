@@ -14,8 +14,13 @@ concurrency or scale bounds unless you want to override the defaults.
 
 ## Choose a tuning goal
 
-- **Cap concurrent requests per pod (protect a database or single-threaded app):**
-  set a soft or hard [concurrency](concurrency.md) limit.
+- **Enforce a per-pod concurrency cap (protect a database or single-threaded app):**
+  set a hard `containerConcurrency` limit in
+  [Concurrency](concurrency.md#hard-limit).
+- **Tune how aggressively KPA scales on concurrency:** set a soft
+  `autoscaling.knative.dev/target` value in
+  [Concurrency](concurrency.md#soft-limit) (requests can still burst above a
+  soft target).
 - **Avoid cold starts or cap maximum cost:** set `min-scale` and `max-scale` in
   [Scale bounds](scale-bounds.md).
 - **Keep the last pod warm longer before scaling to zero:** adjust
@@ -30,8 +35,9 @@ concurrency or scale bounds unless you want to override the defaults.
 
 Most autoscaling settings can be applied per Revision on `spec.template.metadata.annotations`
 (cluster administrators can also set global defaults in `config-autoscaler`).
-For example, to keep at least 1 replica warm, cap scale at 5, and target 50
-concurrent requests per pod:
+For example, to keep at least 1 replica warm, cap scale at 5, and set a soft
+concurrency target of 50 requests per pod (use
+`spec.template.spec.containerConcurrency` to enforce a hard per-pod cap):
 
 ```yaml
 apiVersion: serving.knative.dev/v1
