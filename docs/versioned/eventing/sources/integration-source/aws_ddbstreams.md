@@ -54,7 +54,7 @@ Below is an `IntegrationSource` to receive events from Amazon DynamoDB Streams.
       auth:
         secret:
           ref:
-          name: "my-secret"
+            name: "my-secret"
     sink:
       ref:
         apiVersion: eventing.knative.dev/v1
