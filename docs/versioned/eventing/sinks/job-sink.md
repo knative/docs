@@ -167,11 +167,11 @@ spec:
     attributes:
       type: dev.knative.foo.bar
       myextension: my-extension-value
-    subscriber:
-      ref:
-        apiVersion: sinks.knative.dev/v1alpha1
-        kind: JobSink
-        name: job-sink-logger
+  subscriber:
+    ref:
+      apiVersion: sinks.knative.dev/v1alpha1
+      kind: JobSink
+      name: job-sink-logger
 ```
 
 or even as dead letter sink for a Knative Broker

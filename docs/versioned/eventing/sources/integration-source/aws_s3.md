@@ -54,7 +54,7 @@ Below is an `IntegrationSource` to receive data from an Amazon S3 Bucket.
       auth:
         secret:
           ref:
-          name: "my-secret"
+            name: "my-secret"
     sink:
       ref:
         apiVersion: eventing.knative.dev/v1
