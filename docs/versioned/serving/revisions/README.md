@@ -15,6 +15,7 @@ modifying the existing Revision's `spec`. You can still update mutable metadata
 (such as the `no-gc` annotation below) on an existing Revision.
 
 <span id="developer-configuration-options"></span>
+<span id="revision-garbage-collection"></span>
 
 ## Garbage collection
 
