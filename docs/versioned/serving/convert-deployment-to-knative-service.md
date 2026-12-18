@@ -32,9 +32,9 @@ There are three aspects you need to consider:
   not by itself make a stateful workload safe across concurrent replicas or
   rollouts).
 - **Supported volume types:** Any mounted volumes must use a
-  [supported volume type](services/storage.md) (`configMap`, `secret`,
-  `projected`, `emptyDir`, or `persistentVolumeClaim` when enabled via feature
-  flags).
+  [supported volume type](services/storage.md), such as `configMap`, `secret`,
+  `projected`, or `emptyDir`. You can also use `persistentVolumeClaim` if the
+  required feature flags are enabled.
 
 ## Example conversion
 
