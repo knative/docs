@@ -16,8 +16,8 @@ Revision's pods can handle directly.
 Activator pods scale horizontally. Knative selects a
 [subset of Activator pods](#activator-capacity) for each Revision.
 
-When the Activator is in the request path, it distributes requests to Revision
-pods using:
+When the Activator addresses Revision pods directly, it distributes requests
+using the following algorithms.
 
 - **Better of two random choices** when concurrency is unlimited.
 - **First pod with available capacity** when `containerConcurrency` is 3 or
