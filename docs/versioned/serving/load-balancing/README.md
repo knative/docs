@@ -13,12 +13,11 @@ Revision's pods can handle directly.
 
 ## Activator pod selection
 
-Activator pods scale horizontally. Knative assigns a subset of Activators to
-each Revision depending on its size — more Revision pods receive a larger
-subset of Activators.
+Activator pods scale horizontally. Knative selects a
+[subset of Activator pods](#activator-capacity) for each Revision.
 
-When the Activator is in the request path, it distributes requests to Revision
-pods using:
+When the Activator addresses Revision pods directly, it distributes requests
+using the following algorithms.
 
 - **Better of two random choices** when concurrency is unlimited.
 - **First pod with available capacity** when `containerConcurrency` is 3 or
@@ -81,12 +80,22 @@ absorb without putting the Activator in the request path.
           target-burst-capacity: "200"
     ```
 
+<span id="configuring-activator-capacity"></span>
 <span id="setting-the-activator-capacity"></span>
 
 ## Activator capacity
 
-When multiple Activators run in the cluster, Knative places enough Activators
-in the request path to handle `(replicas * target + target-burst-capacity) / activator-capacity`.
+`activator-capacity` is the expected number of concurrent requests per Activator pod.
+
+If `target-burst-capacity` is `0`, the Knative Pod Autoscaler (KPA) targets two
+Activator pods. Otherwise, it calculates the desired count using this formula.
+
+`max(2, ceil((ready Revision pods × target + burst) / activator-capacity))`
+
+- `target` is the per-pod target before applying [target utilization](../autoscaling/concurrency.md#target-utilization).
+- `burst` is `target-burst-capacity` if positive, or `0` for `-1`.
+
+If fewer Activator pods are available, Knative uses all of them.
 
 - **Global key:** `activator-capacity` (in `config-autoscaler`)
 - **Per-revision annotation:** none (cluster-wide administrator setting)

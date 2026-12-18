@@ -32,8 +32,8 @@ A demonstration of the autoscaling capabilities of a Knative Serving Revision.
 1. Obtain the URL of the service (once `Ready`):
 
      ```bash
-     kubectl wait kservice/autoscale-go --for=condition=Ready --timeout=120s
-     SERVICE_URL=$(kubectl get kservice autoscale-go -o jsonpath='{.status.url}')
+     kubectl -n default wait kservice/autoscale-go --for=condition=Ready --timeout=120s
+     SERVICE_URL=$(kubectl -n default get kservice autoscale-go -o jsonpath='{.status.url}')
      echo "$SERVICE_URL"
      ```
 
@@ -56,7 +56,7 @@ A demonstration of the autoscaling capabilities of a Knative Serving Revision.
      ```bash
      hey -z 30s -c 50 \
        "${SERVICE_URL}?sleep=100&prime=10000&bloat=5" \
-       && kubectl get pods -l serving.knative.dev/service=autoscale-go
+       && kubectl -n default get pods -l serving.knative.dev/service=autoscale-go
      ```
 
      ```{ .bash .no-copy }
