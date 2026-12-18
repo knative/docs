@@ -80,6 +80,7 @@ absorb without putting the Activator in the request path.
           target-burst-capacity: "200"
     ```
 
+<span id="configuring-activator-capacity"></span>
 <span id="setting-the-activator-capacity"></span>
 
 ## Activator capacity
