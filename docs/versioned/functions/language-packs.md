@@ -3,40 +3,106 @@ audience: developer
 components:
   - functions
 function: how-to
+hide_prev: true
+hide_next: true
 ---
 
-# Language packs
+# Templates and runtimes
 
-Language packs can be used to extend Knative Functions to support additional runtimes, function signatures, operating systems, and installed tooling for functions. Language Packs are distributed through Git repositories or as a directory on a disc.
+Knative Functions includes built-in language runtimes and templates, and lets
+you pull custom templates from Git repositories via language packs.
 
-For more information see the [language pack](https://github.com/knative/func/blob/main/docs/language-packs/language-pack-contract.md){target=_blank} documentation.
+## Choose a runtime
 
-## Using external Git repositories
+Pass `-l <language>` to `func create`. Built-in runtimes:
+
+| Runtime | `-l` value |
+| --- | --- |
+| Go | `go` |
+| Node.js | `node` |
+| TypeScript | `typescript` |
+| Python | `python` |
+| Quarkus (Java) | `quarkus` |
+| Spring Boot (Java) | `springboot` |
+| Rust | `rust` |
+
+## Choose HTTP or CloudEvents
+
+Pass `-t <template>` to `func create` (default `http`):
+
+- **`http`** — handles standard HTTP requests and responses.
+- **`cloudevents`** — receives and optionally returns CloudEvents; use this
+  when connecting a function to Knative Eventing or Kafka.
+
+```bash
+func create -l python -t cloudevents my-event-fn
+```
+
+## Use an external repository
+
+To scaffold a function from a remote Git template repository without installing
+it locally, pass `--repository`:
+
+```bash
+func create -l go \
+  --template <template-name> \
+  --repository <git-repo-url> \
+  my-function
+```
+
+Verify the generated `my-function/` directory contains `func.yaml` and the
+expected template files.
+
+## Installed repositories { #manage-installed-repositories }
+
+Install a trusted template repository locally with `func repository` so you can
+reuse its templates by name:
+
+1. Add the repository and verify it appears in the list:
+
+    ```bash
+    func repository add my-pack <git-repo-url>
+    func repository list
+    ```
+
+    The output lists `default` alongside `my-pack`.
+
+1. Create a function using `<repo-name>/<template-name>`:
+
+    ```bash
+    func create -l go -t my-pack/<template-name> my-function
+    ```
+
+1. Rename or remove installed repositories when needed:
+
+    ```bash
+    func repository rename my-pack renamed-pack
+    func repository remove renamed-pack
+    ```
+
+For all repository flags, see the
+[`func repository` reference](https://github.com/knative/func/blob/main/docs/reference/func_repository.md){target=_blank}.
+To author your own language pack, see the
+[language pack contract](https://github.com/knative/func/blob/main/docs/language-packs/language-pack-contract.md){target=_blank}.
+
+## Knative Extensions templates
 
 !!! warning "Deprecated template repository"
     The `func-tastic` repository used in these examples is deprecated and will be archived. See [knative/community#1802](https://github.com/knative/community/issues/1802).
 
-When creating a new function, a Git repository can be specified as the source
-for the template files. The Knative Extensions maintains a set of [example templates](https://github.com/knative-extensions/func-tastic){target=_blank} which can be used during project creation.
+Knative Extensions maintains a set of
+[example templates](https://github.com/knative-extensions/func-tastic){target=_blank}
+which can be used during project creation. For example, use the
+[`metacontroller`](https://metacontroller.github.io/metacontroller/){target=_blank}
+template for Node.js directly:
 
-For example, you can run the following command to use the [`metacontroller`](https://metacontroller.github.io/metacontroller/){target=_blank} template for Node.js:
-
-```{ .console }
-func create myfunc -l nodejs -t metacontroller --repository https://github.com/knative-extensions/func-tastic
+```bash
+func create myfunc -l node -t metacontroller --repository https://github.com/knative-extensions/func-tastic
 ```
 
-## Installing language packs locally
+Or install the repository locally and select the template by its repository prefix:
 
-Language packs can be installed locally by using the [`func repository`](https://github.com/knative/func/blob/main/docs/reference/func_repository.md){target=_blank} command.
-
-For example, to add the Knative Extensions example templates, you can run the following command:
-
-```{ .console }
+```bash
 func repository add knative https://github.com/knative-extensions/func-tastic
-```
-
-After the Knative Extensions example templates are installed, you can use the `metacontroller` template by specifying the `knative` prefix in the `create` command:
-
-```{ .console }
-func create -t knative/metacontroller -l nodejs my-controller-function
+func create -t knative/metacontroller -l node my-controller-function
 ```

@@ -3,50 +3,81 @@ audience: developer
 components:
   - functions
 function: how-to
+hide_prev: true
+hide_next: true
 ---
 
-# Building functions
+# Build an image
 
---8<-- "build-func-intro.md"
+`func build` turns a function project into a container image. It does not push
+anything to a registry by default (add `--push` to push the image), and it never
+deploys. For standard deployments, skip this separate build step:
+[`func deploy`](deploying-functions.md) builds, pushes, and deploys in one command.
 
-## Local builds
+## Requirements
 
-You can build a container image for your function locally without deploying it to a cluster, by using the `build` command.
+- An initialized function project containing `func.yaml` and source code.
+  [Create a project](running-functions.md#create-a-project) if needed.
+- A running Docker-compatible container engine, such as
+  [Docker](https://docs.docker.com/get-started/get-docker/) or
+  [Podman](https://github.com/knative/func/blob/main/docs/building-functions/podman.md){target=_blank},
+  for containerized builders (`pack` or `s2i`).
+- Run commands from inside the function project directory (or use `--path`).
 
-### Prerequisites
+<span id="local-builds"></span>
 
-- You have a Docker daemon on your local machine. This is already provided if you have used the Quickstart installation.
+## Build
 
-### Procedure
-
---8<-- "proc-building-function.md"
-
-## On-cluster Builds
-
-If you do not have a local Docker daemon running, or you are using a CI/CD pipeline, you might want to build your function on the cluster instead of using a local build. You can create an on-cluster build by using the `func deploy --remote` command.
-
-!!! note
-    If you're doing a direct-upload deployment (i.e. the source code is on your local machine instead of a git repo), you can create an on-cluster build without the need of specifying the Git URL, but if you already specified a Git URL before, you'll need to specify the flag as empty, using the command `func deploy --remote --git-url=""`
-
-### Prerequisites
-
-- The function must exist in a Git repository.
-- You must configure your cluster to use Tekton Pipelines. See the [on-cluster build](https://github.com/knative/func/blob/main/docs/building-functions/on_cluster_build.md){target=_blank} documentation.
-
-### Procedure
-
-When running the command for the first time, you must specify the Git URL for the function:
+Pass your registry: the registry host and your account namespace, for example
+`ghcr.io/alice` or `docker.io/alice`:
 
 === "func"
 
-    ```{ .console }
-    func deploy --remote --registry <registry> --git-url <git-url> -p hello
+    ```bash
+    func build --registry <registry>
     ```
 
 === "kn func"
 
-    ```{ .console }
-    kn func deploy --remote --registry <registry> --git-url <git-url> -p hello
+    ```bash
+    kn func build --registry <registry>
     ```
 
-After you have specified the Git URL for your function once, you can omit it in subsequent commands.
+`func` names the image `<registry>/<function-name>:latest` and saves the registry
+in `func.yaml`, so later builds and deploys need no registry flag. You can also
+set the registry with `FUNC_REGISTRY`. The image stays in your container engine's
+local image store until you push it. If you previously set `--image`, see
+[Set the image name yourself](#set-the-image-name-yourself) to return to registry-based naming.
+
+## Verify the image
+
+Confirm the image exists (with Podman, use `podman image ls`):
+
+```bash
+docker image ls <registry>/<function-name>
+```
+
+A row with tag `latest` and an image ID confirms the build succeeded.
+
+<span id="on-cluster-builds"></span>
+
+## Other builders
+
+`func build` supports `--builder pack` (Cloud Native Buildpacks, the default),
+`--builder s2i` (Source-to-Image), and `--builder host`, which builds with your
+local toolchain and needs no container engine. The `host` builder currently
+supports Go and Python functions. It writes the image to `.func/build/oci`
+in the project, not to the container engine, so `docker image ls` does not list it.
+
+For remote on-cluster builds with Tekton, see
+[Deploy a function — Build and deploy remotely](deploying-functions.md#build-and-deploy-remotely).
+For all flags and builder options, see the
+[`func build` reference](https://github.com/knative/func/blob/main/docs/reference/func_build.md){target=_blank}.
+
+## Set the image name yourself
+
+To choose the full image name instead of `<registry>/<function-name>:latest`,
+pass `--image`, for example `--image ghcr.io/alice/my-image:v1`. `func` saves it
+in the `image:` line in `func.yaml`, where it takes precedence over `--registry`
+and `FUNC_REGISTRY` on later builds and deploys. To return to registry-based
+naming, delete the `image:` line from `func.yaml`.
