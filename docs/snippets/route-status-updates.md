@@ -13,7 +13,7 @@ spec:
 ...
   traffic:
   - percent: 55
-    configurationName: config # Pinned to latest ready Revision
+    latestRevision: true # Follow the latest ready Revision.
   - percent: 45
     revisionName: config-00005 # Pinned to a specific Revision.
 ```
