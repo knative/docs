@@ -169,6 +169,7 @@ nav:
         - Eventing with YAML: install/yaml-install/eventing/install-eventing-with-yaml.md
         - With Knative Operator: install/operator/knative-with-operators.md
         - With Operator CLI plugin: install/operator/knative-with-operator-cli.md
+        - Disconnected clusters: install/operator/disconnected-installation.md
         - Remote clusters: install/operator/multi-cluster-deployment.md
         - Istio: install/installing-istio.md
         - Kafka: install/eventing/kafka-install.md
