@@ -27,6 +27,10 @@ For information on other Knative installs, see the [Installation Roadmap](../REA
 
 ## Install the Knative Operator
 
+For a disconnected cluster, follow [Install Serving with the Operator in a
+disconnected cluster](disconnected-installation.md) instead of the Operator and
+Serving installation steps below.
+
 Before you install the Knative Serving and Eventing components, first install the Knative Operator from the provided K8S Manifests, or via Helm.
 
 ### Install K8S Manifests (Option 1)
