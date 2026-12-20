@@ -24,9 +24,9 @@ Sample configuration to enable Sugar Controller on selected Namespaces and Trigg
 apiVersion: v1
 kind: ConfigMap
 metadata:
-name: config-sugar
-namespace: knative-eventing
-labels:
+  name: config-sugar
+  namespace: knative-eventing
+  labels:
     eventing.knative.dev/release: devel
 data:
   namespace-selector: |
