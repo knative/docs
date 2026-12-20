@@ -196,10 +196,43 @@ registry](../../serving/deploying-from-private-registry.md).
 ## Configure application access
 
 The Operator, Serving, and Kourier are now installed. Do not repeat the ordinary
-Operator or Serving installation steps. Continue with
-[Configure DNS](knative-with-operators.md#configure-dns), choosing **Real DNS** or
-**No DNS**. Apply any domain settings to the existing `KnativeServing` resource,
-keeping its registry overrides and queue proxy configuration.
+Operator or Serving installation steps.
+
+Get the external address of Kourier's gateway:
+
+```bash
+kubectl -n knative-serving get service kourier
+```
+
+Use its external IP address or hostname for the DNS records or HTTP requests
+described in [Configure DNS](knative-with-operators.md#configure-dns).
+If the external address is pending, arrange gateway access for your Kubernetes
+environment before continuing.
+
+Choose **Real DNS** or **No DNS**. Add the domain suffix to
+`spec.config.domain` in your saved `knative-serving.yaml`, keeping the existing
+registry overrides and queue proxy settings. For example, use your own domain
+for Real DNS, or `example.com` for the No DNS Host-header test. The following
+fragment shows the domain setting to merge into the existing file; it is not a
+replacement resource:
+
+```yaml
+spec:
+  # Keep the existing version, ingress, registry, and other config settings.
+  config:
+    domain:
+      example.com: ""
+```
+
+Apply the updated file:
+
+```bash
+kubectl apply -f knative-serving.yaml
+```
+
+Follow the linked guide's DNS-record or Host-header instructions. For the
+**No DNS** option, skip its direct `config-domain` patch: the Operator manages
+that ConfigMap through the custom resource.
 
 The **Magic DNS** option downloads another manifest and runs a `default-domain`
 Job whose image is not in this inventory. If you choose that option, transfer
