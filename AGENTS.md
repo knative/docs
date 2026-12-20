@@ -33,6 +33,11 @@ Follow the actual navigation as the relevant reader:
 - A platform administrator installing, configuring, upgrading, or removing
   Knative.
 
+Give each task page a clear primary reader role. Avoid interleaving
+application-developer steps with platform-administrator setup. When a task depends
+on another role, state what that role must provide and link to its procedure
+rather than making the reader follow both workflows.
+
 For each important page, identify the starting state, promise, required actions,
 observable success, and next action. Can the reader explain what to do without
 knowing the author's intended design? Do linked prerequisites and continuation
