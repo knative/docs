@@ -35,7 +35,7 @@ cosign verify-attestation \
 
 !!! note
     Knative images are signed in `KEYLESS` mode. To learn more about keyless signing, please refer to
-    [Keyless Signatures](https://github.com/sigstore/cosign/blob/main/KEYLESS.md#keyless-signatures)
+    [Keyless Signatures](https://docs.sigstore.dev/cosign/signing/overview/)
     Our signing identity(Subject) for our releases is `signer@knative-releases.iam.gserviceaccount.com` and the Issuer is `https://accounts.google.com`
 
 The in-toto document is base64 encoded in the `.payload` attribute

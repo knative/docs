@@ -162,7 +162,7 @@ If there is a change in service ports (compared to that of
 ## Istio resources
 
 - For the official Istio installation guide, see the
-  [Istio Kubernetes Getting Started Guide](https://istio.io/docs/setup/kubernetes/).
+  [Istio installation guides](https://istio.io/latest/docs/setup/install/).
 
 - For the full list of available configs when installing Istio with `istioctl`, see
   the
