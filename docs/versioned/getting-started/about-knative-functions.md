@@ -37,7 +37,7 @@ required for the local workflow.
     `func`.
 
 Verify `func version` prints a version number. For `kn func` plugin installation,
-see [Installing Knative Functions](../functions/install-func.md).
+see [Develop locally — Prepare](../functions/running-functions.md#prepare).
 
 <span id="creating-a-function"></span><span id="change-the-response"></span>
 
@@ -73,7 +73,9 @@ see [Installing Knative Functions](../functions/install-func.md).
 
     The first build downloads builder images and dependencies and can take
     several minutes. `localhost/hello-function:latest` is a local image name —
-    nothing is pushed or deployed. Wait for a line like:
+    nothing is pushed or deployed. `func` saves this name in the `image:` line
+    in `func.yaml`; the optional deployment below clears it before selecting
+    a registry. Wait for a line like:
 
     ```text
     Function running on 127.0.0.1:8080
@@ -108,12 +110,22 @@ You have finished the local workflow. To run the same function on Knative, you n
 - A learning cluster — [set up a cluster](quickstart-install.md) if you do not have one, and confirm your [context and `default` namespace](quickstart-install.md#create-and-verify).
 - Access to a container registry (logged in locally) with push permissions and a public image repository so the cluster can pull the image without pull secrets. Never include secrets in the project.
 
-1. From `hello-function`, build, push, and deploy (replace `<registry>` with your registry and namespace, for example `ghcr.io/alice` or `docker.io/alice`):
+1. Stop the locally running function with ++ctrl+c++. Inside `hello-function`,
+   open `func.yaml` and delete the `image:` line containing
+   `localhost/hello-function:latest`. A saved image name takes precedence over
+   `--registry`, so leaving it would keep the local-only name.
+
+1. Build, push, and deploy in one command—there is no need to run `func build`
+   first. Replace `<registry>` with your registry host and account namespace,
+   for example `ghcr.io/alice` or `docker.io/alice`:
 
     ```bash
-    func deploy --builder pack \
-      --image <registry>/hello-function:latest
+    func deploy --builder pack --registry <registry>
     ```
+
+    `func` builds and pushes `<registry>/hello-function:latest`, then creates
+    the Knative Service. It saves the registry in `func.yaml`, so subsequent
+    deployments can use `func deploy` without a registry flag.
 
 1. Invoke the remote Service explicitly:
 

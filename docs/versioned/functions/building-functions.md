@@ -3,136 +3,81 @@ audience: developer
 components:
   - functions
 function: how-to
+hide_prev: true
+hide_next: true
 ---
 
-# Building functions
+# Build an image
 
-Build a container image from an existing function project. The local procedure
-builds only: it does not run, publish, or deploy the function. The optional
-on-cluster workflow below builds **and deploys**, so choose it only when you want
-that result.
+`func build` turns a function project into a container image. It does not push
+anything to a registry by default (add `--push` to push the image), and it never
+deploys. For standard deployments, skip this separate build step:
+[`func deploy`](deploying-functions.md) builds, pushes, and deploys in one command.
 
-## Local builds
+## Requirements
 
-### Prerequisites
+- An initialized function project containing `func.yaml` and source code.
+  [Create a project](running-functions.md#create-a-project) if needed.
+- A running Docker-compatible container engine, such as
+  [Docker](https://docs.docker.com/get-started/get-docker/) or
+  [Podman](https://github.com/knative/func/blob/main/docs/building-functions/podman.md){target=_blank},
+  for containerized builders (`pack` or `s2i`).
+- Run commands from inside the function project directory (or use `--path`).
 
-- You have an initialized function project containing `func.yaml` and its source.
-  [Create a project](creating-functions.md) if needed.
-- Docker is running for the container-based buildpacks builder used here.
-- Run these commands from that project directory, not its parent directory.
+<span id="local-builds"></span>
 
-### Procedure
+## Build
 
-Set an explicit local image name so the build does not need a registry prompt:
+Pass your registry: the registry host and your account namespace, for example
+`ghcr.io/alice` or `docker.io/alice`:
 
 === "func"
 
     ```bash
-    func build --builder pack \
-      --image localhost/my-function:latest
+    func build --registry <registry>
     ```
 
 === "kn func"
 
     ```bash
-    kn func build --builder pack \
-      --image localhost/my-function:latest
+    kn func build --registry <registry>
     ```
 
-`my-function` is an example image name; substitute yours consistently if desired.
-`localhost` here is a local tag, not a registry server you must create. Wait for
-building to complete, then check the image in Docker:
+`func` names the image `<registry>/<function-name>:latest` and saves the registry
+in `func.yaml`, so later builds and deploys need no registry flag. You can also
+set the registry with `FUNC_REGISTRY`. The image stays in your container engine's
+local image store until you push it. If you previously set `--image`, see
+[Set the image name yourself](#set-the-image-name-yourself) to return to registry-based naming.
+
+## Verify the image
+
+Confirm the image exists (with Podman, use `podman image ls`):
 
 ```bash
-docker image ls localhost/my-function:latest
+docker image ls <registry>/<function-name>
 ```
 
-A row with the tag `latest` and an image ID identifies the built image. This does
-not mean it was pushed or started. For publishing, see the
-[deployment guide](deploying-functions.md#procedure), which explains registry
-prefixes and full image destinations. [Try Functions](../getting-started/about-knative-functions.md#run-and-test)
-shows how to run and test an image as a separate step. For other builders, image
-naming options, and flags, see the [func build reference](https://github.com/knative/func/blob/main/docs/reference/func_build.md).
+A row with tag `latest` and an image ID confirms the build succeeded.
 
-## On-cluster Builds
+<span id="on-cluster-builds"></span>
 
-This alternative uses a remote pipeline and deploys the resulting function.
-It avoids a local container build, but requires a configured cluster and registry
-credentials. The source can come from Git **or** direct upload; Git is not required
-for the direct-upload branch.
+## Other builders
 
-### Prerequisites
+`func build` supports `--builder pack` (Cloud Native Buildpacks, the default),
+`--builder s2i` (Source-to-Image), and `--builder host`, which builds with your
+local toolchain and needs no container engine. The `host` builder currently
+supports Go and Python functions. It writes the image to `.func/build/oci`
+in the project, not to the container engine, so `docker image ls` does not list it.
 
-- Your kubeconfig selects a cluster with Knative Serving installed.
-- Tekton Pipelines and the function build pipeline are configured according to the
-  [on-cluster build setup guide](https://github.com/knative/func/blob/main/docs/building-functions/on_cluster_build.md).
-- The pipeline can push to your chosen registry, and the cluster can pull the image.
-  Complete the registry/credential setup in that guide rather than assuming local
-  Docker login alone configures every remote pipeline.
-- You have an initialized local function project and are in its directory.
+For remote on-cluster builds with Tekton, see
+[Deploy a function — Build and deploy remotely](deploying-functions.md#build-and-deploy-remotely).
+For all flags and builder options, see the
+[`func build` reference](https://github.com/knative/func/blob/main/docs/reference/func_build.md){target=_blank}.
 
-### Procedure
+## Set the image name yourself
 
-Choose the source branch below. Replace `REGISTRY-USER` with your Docker Hub
-account namespace in the image name. For Git, separately replace `GIT-OWNER` and
-`GIT-REPO` with the repository owner and name; the Git owner need not match your
-registry account. The explicit image destination avoids carrying over a local-only
-tag from an earlier build.
-
-#### Git-backed source
-
-The function project must be committed in a Git repository the pipeline can read.
-For a private repository, your platform administrator must provision pipeline
-access before you use this branch; the linked function-build setup guide does
-not provide a private-Git authentication recipe. The [Tekton authentication guide](https://tekton.dev/docs/pipelines/auth/)
-is background for that platform setup. If you cannot arrange repository access,
-use direct upload instead.
-
-These commands assume the project is at the repository root. For a subdirectory,
-set `build.source.dir` in your project's `func.yaml` to its relative path, following
-the configuration example in the [on-cluster build guide](https://github.com/knative/func/blob/main/docs/building-functions/on_cluster_build.md).
-For example, `dir: functions/my-function` selects that directory within the Git repository.
-
-=== "func"
-
-    ```bash
-    func deploy --remote \
-      --image docker.io/REGISTRY-USER/my-function:latest \
-      --git-url https://github.com/GIT-OWNER/GIT-REPO
-    ```
-
-=== "kn func"
-
-    ```bash
-    kn func deploy --remote \
-      --image docker.io/REGISTRY-USER/my-function:latest \
-      --git-url https://github.com/GIT-OWNER/GIT-REPO
-    ```
-
-#### Direct-upload source
-
-Use this branch to upload the current local project. No Git repository is required.
-Passing an empty Git URL explicitly clears a previously configured Git source.
-If you previously set `build.source.dir` for a Git subdirectory, remove that `dir`
-entry from `build.source` too so the upload uses the current local project root:
-
-=== "func"
-
-    ```bash
-    func deploy --remote \
-      --image docker.io/REGISTRY-USER/my-function:latest \
-      --git-url=""
-    ```
-
-=== "kn func"
-
-    ```bash
-    kn func deploy --remote \
-      --image docker.io/REGISTRY-USER/my-function:latest \
-      --git-url=""
-    ```
-
-Wait for the pipeline and deployment to finish. Verify the **deployed** function
-using `func invoke --target remote` (or `kn func invoke --target remote`) and
-check your function's expected response. A finished image build alone does not
-prove deployment or invocation succeeded.
+To choose the full image name instead of `<registry>/<function-name>:latest`,
+pass `--image`, for example `--image ghcr.io/alice/my-image:v1`. `func` saves it
+in the `image:` line in `func.yaml`, where it takes precedence over `--registry`
+and `FUNC_REGISTRY` on later builds and deploys. To return to registry-based
+naming, delete the `image:` line from `func.yaml`.
