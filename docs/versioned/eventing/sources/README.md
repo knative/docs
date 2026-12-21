@@ -59,6 +59,7 @@ All Sources are part of the `sources` category.
 [Debezium](https://debezium.io) | Alpha | Debezium | Consume database changes as CloudEvents in Knative. ([knative configuration](https://github.com/cab105/debezium-knative-integration-sample))
 [Direktiv](https://github.com/direktiv/direktiv-knative-source/tree/main/cmd/direktiv-source) | Alpha | Direktiv | Receive events from [Direktiv](https://github.com/direktiv/direktiv).
 [DockerHubSource](https://github.com/tom24d/eventing-dockerhub) | Alpha | None | Retrieves events from [Docker Hub Webhooks](https://docs.docker.com/docker-hub/webhooks/) and transforms them into CloudEvents for consumption in Knative.
+[NodecodeSource](https://github.com/nodecode-ai/knative-nodecode-source) | Alpha | Foresight Labs | Calls the [Nodecode](https://nodecode.ai/cyber) Cyber v1 API with a prompt on an interval and sends each answer to the sink as a CloudEvent.
 [VMware](https://github.com/vmware-tanzu/sources-for-knative/blob/main/README.md) | Alpha | VMware | Brings [vSphere](https://www.vmware.com/products/vsphere.html) events into Knative.
 
 ## Additional resources
