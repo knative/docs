@@ -10,7 +10,7 @@ about the provenance of those binaries.
 
 ### All platforms
 
-Our releases from 1.9 are signed with [cosign](https://docs.sigstore.dev/cosign/overview). You can use the following steps to verify our binaries.
+Our releases from 1.9 are signed with [cosign](https://docs.sigstore.dev/quickstart/quickstart-cosign/). You can use the following steps to verify our binaries.
 
 1. Download the files you want, and the `checksums.txt`, `checksums.txt.pem` and `checksums.txt.sig` files from the releases page:
     ```sh
@@ -36,7 +36,7 @@ Our releases from 1.9 are signed with [cosign](https://docs.sigstore.dev/cosign/
 
 !!! note
     Knative images are signed in `KEYLESS` mode. To learn more about keyless signing, please refer to
-    [Keyless Signatures](https://github.com/sigstore/cosign/blob/main/KEYLESS.md#keyless-signatures)
+    [Keyless Signatures](https://docs.sigstore.dev/cosign/signing/overview/)
     Our signing identity(Subject) for our releases is `signer@knative-releases.iam.gserviceaccount.com` and the Issuer is `https://accounts.google.com`
 
 ### Apple macOS
