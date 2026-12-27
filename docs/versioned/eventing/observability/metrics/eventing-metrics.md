@@ -56,9 +56,14 @@ Eventing sources are created by users who own the related system, so they can tr
 Every source exposes by default a number of metrics to help user monitor events dispatched. Use the following metrics
 to verify that events have been delivered from the source side, thus verifying that the source and any connection with the source work as expected.
 
-| Metric Name | Description | Type | Tags | Unit | Status |
+The PingSource and ApiServerSource adapters record each HTTP send attempt, including retries, through OpenTelemetry HTTP client instrumentation.
+
+| Metric Name | Description | Type | Attributes | Unit | Status |
 |:-|:-|:-|:-|:-|:-|
-| event_count | Number of events sent by the source | Counter | event_source<br>event_type<br>name<br>namespace_name<br>resource_group<br>response_code<br>response_code_class<br>response_error<br>response_timeout | Dimensionless  | Stable |
-| retry_event_count | Number of events sent by the source in retries | Counter | event_source<br>event_type<br>name<br>namespace_name<br>resource_group<br>response_code<br>response_code_class<br>response_error<br>response_timeout | Dimensionless | Stable
+| http.client.request.duration | Duration of an HTTP send attempt made by the source adapter | Histogram | kn.source.name<br>kn.source.namespace<br>cloudevents.type<br>server.address<br>http.request.method<br>http.response.status_code<br>url.scheme | Seconds | Stable |
+
+The `kn.source.name` and `kn.source.namespace` attributes identify the source, and `cloudevents.type` identifies the event type. The old `name`, `namespace_name`, and `resource_group` labels are no longer used for these metrics.
+
+In Prometheus, the duration histogram appears with names such as `http_client_request_duration_seconds_bucket`, and its attributes are exposed as labels including `kn_source_name`, `kn_source_namespace`, and `cloudevents_type`. The PingSource adapter serves its metrics on port `9092`.
 
 --8<-- "observability-shared-metrics.md"
