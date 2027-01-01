@@ -59,7 +59,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: chainguard-dev/actions/setup-kind@2993c8809dbe6a42dd25a9029084911611d971d2
+      - uses: chainguard-dev/actions/setup-kind@0863f45219c1d06a5b4e5673ac9c479e0c584fa3
         with:
           k8s-version: 1.36.x
       - name: Install latest Knative Serving YAMLs
