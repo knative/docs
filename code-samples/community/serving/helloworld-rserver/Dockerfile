@@ -1,6 +1,6 @@
 # The official R base image
 # https://hub.docker.com/_/r-base
-FROM r-base:4.6.1
+FROM r-base:4.6.2
 
 WORKDIR /usr/src/app
 
