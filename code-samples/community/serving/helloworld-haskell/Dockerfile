@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # GHCup-recommended / Stackage LTS compiler; pin the multi-architecture image.
-FROM haskell:9.14.1-slim-bookworm@sha256:c81e5b148480cd1b72da75b948d49e513787b6f5f768de981a9ef81f82f55e17 AS builder
+FROM haskell:9.14.1-slim-bookworm@sha256:99c85073a3e984fa78b11b186c343548ae3abb1d0bf443284f8155d794885058 AS builder
 ENV CABAL_DIR=/root/.cabal
 WORKDIR /src
 COPY helloworld-haskell.cabal cabal.project cabal.project.freeze LICENSE ./
